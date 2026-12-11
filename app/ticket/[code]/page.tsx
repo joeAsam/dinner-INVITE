@@ -26,19 +26,56 @@ export default async function TicketPage({ params, searchParams }: Props) {
   const link = ticketUrl(t.code);
   const cancelled = t.status === "cancelled";
   const now = Date.now();
+  const header = (
+    <header className="tk-top">
+      <HomeLink className="tk-brand">
+        <Logo size={26} />
+        <span>
+          YOUTH CHOIR WEEK <em>{yy}</em>
+        </span>
+      </HomeLink>
+      <HomeLink className="tk-link">Back to the invite</HomeLink>
+    </header>
+  );
+
+  // Straight after RSVP (and the email went out): a short thank-you instead of the whole ticket again.
+  // The full ticket below is what the email link and the QR code open. If the email failed, we skip
+  // this and show the ticket right away, so nobody is left without one.
+  if (!cancelled && welcome && mail !== "failed") {
+    const again = welcome === "again";
+    return (
+      <main className="tk">
+        <div className="tk-wrap">
+          {header}
+          <section className="tk-card tk-thanks" role="status">
+            <p className="tk-kicker">
+              {weekRange()} · {event.city}
+            </p>
+            <h1 className="tk-h1">{again ? `Welcome back, ${firstName(t.name)}.` : `Thank you for registering, ${firstName(t.name)}!`}</h1>
+            <p className="tk-lead">
+              {again ? "You already had a ticket, so we’ve sent it to " : "Check your email for your ticket. We’ve sent it to "}
+              <b>{maskEmail(t.email)}</b>
+              {again ? " again." : "."} You’ll also get a reminder 2 hours before each day.
+            </p>
+            <p className="tk-muted">Can’t find it? Check your spam or promotions folder.</p>
+            <div className="tk-actions">
+              <a className="tk-btn tk-btn-ember" href={`/api/ticket/${t.code}/image?download=1`}>
+                Download ticket
+              </a>
+              <Link className="tk-btn tk-btn-ghost" href={`/ticket/${t.code}`}>
+                View your ticket
+              </Link>
+            </div>
+          </section>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="tk">
       <div className="tk-wrap">
-        <header className="tk-top">
-          <HomeLink className="tk-brand">
-            <Logo size={26} />
-            <span>
-              YOUTH CHOIR WEEK <em>{yy}</em>
-            </span>
-          </HomeLink>
-          <HomeLink className="tk-link">Back to the invite</HomeLink>
-        </header>
+        {header}
 
         {!cancelled && welcome && (
           <div className="tk-banner" role="status">

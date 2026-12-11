@@ -150,3 +150,11 @@ body:has(.tk) { background: #04060d; }
   .tk-pips span { display: none; }
   .tk-pips small { font-size: 11px; }
 }
+
+/* Thank-you screen right after RSVP */
+.tk-thanks { margin-top: 8vh; padding: 40px 32px; text-align: center; }
+.tk-thanks .tk-h1 { font-size: clamp(30px, 5vw, 44px); }
+.tk-thanks .tk-lead { margin: 0 auto 10px; }
+.tk-thanks .tk-lead b { color: var(--c-ink); }
+.tk-thanks .tk-muted { margin: 0 0 8px; }
+.tk-thanks .tk-actions { justify-content: center; margin-top: 22px; }

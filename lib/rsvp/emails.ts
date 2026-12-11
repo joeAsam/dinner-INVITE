@@ -131,7 +131,7 @@ ${button(ticketImageUrl(t.code) + "?download=1", "DOWNLOAD")}
     `No longer attending? Un-RSVP: ${link}#cancel`,
   ].join("\n");
 
-  return { subject: `[YOUR TICKET] You’re ready for ${event.name} ${event.year}!`, html, text };
+  return { subject: `You’re ready for ${event.name} ${event.year}!`, html, text };
 }
 
 /* ------------------------------------------------------------------ */
