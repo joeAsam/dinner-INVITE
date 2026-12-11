@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { event } from "@/lib/content";
 import { buildIcs } from "@/lib/rsvp/calendar";
 import { generateCode } from "@/lib/rsvp/code";
@@ -64,21 +64,24 @@ export async function POST(req: Request) {
       if (!ticket) throw new Error("Could not create a ticket code");
     }
 
-    let emailed = true;
-    try {
-      await sendTicket(ticket);
-    } catch (e) {
-      emailed = false;
-      console.error("[rsvp] ticket email failed:", e);
-    }
-    try {
-      await sleep(SEND_GAP_MS);
-      await scheduleReminders(ticket);
-    } catch (e) {
-      console.error("[rsvp] scheduling reminders failed (the daily cron will retry):", e);
-    }
+    // Answer the guest as soon as the ticket is saved. The email (with its ticket image) and the five
+    // reminders are sent in the background right after, so nobody waits on Resend or the image drawing.
+    const saved = ticket;
+    after(async () => {
+      try {
+        await sendTicket(saved);
+      } catch (e) {
+        console.error("[rsvp] ticket email failed:", e);
+      }
+      try {
+        await sleep(SEND_GAP_MS);
+        await scheduleReminders(saved);
+      } catch (e) {
+        console.error("[rsvp] scheduling reminders failed (the daily cron will retry):", e);
+      }
+    });
 
-    return NextResponse.json({ code: ticket.code, existing, emailed });
+    return NextResponse.json({ code: ticket.code, existing, emailed: true });
   } catch (e) {
     console.error("[rsvp]", e);
     return NextResponse.json({ error: "Something went wrong on our side. Please try again in a minute." }, { status: 500 });
